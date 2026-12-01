@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Лабораторная работа №3</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<h1>Изменение яркости изображения</h1>
+<p>Лабораторная работа №3. Вариант 3.</p>
+
+<form method="POST" enctype="multipart/form-data">
+    <fieldset>
+        <legend>Параметры обработки</legend>
+
+        <label>Выберите изображение:</label>
+        <input type="file" name="image"
+               accept="image/*" required>
+
+        <label>Коэффициент яркости (0–2):</label>
+        <input type="number" name="brightness"
+               min="0" max="2" step="0.1"
+               value="1.5" required>
+
+        <label>CAPTCHA: {{ captcha }} = ?</label>
+        <input type="number" name="captcha" required>
+
+        <button type="submit">Обработать изображение</button>
+    </fieldset>
+</form>
+
+{% if error %}
+    <p class="error">{{ error }}</p>
+{% endif %}
+
+{% if result %}
+    <h2>Результат обработки</h2>
+    <p>Коэффициент яркости: {{ result.factor }}</p>
+
+    <table>
+        <tr>
+            <th>Исходное изображение</th>
+            <th>Обработанное изображение</th>
+        </tr>
+        <tr>
+            <td>
+                <img src="data:image/png;base64,{{ result.original }}">
+            </td>
+            <td>
+                <img src="data:image/png;base64,{{ result.modified }}">
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <img src="data:image/png;base64,{{ result.original_hist }}">
+            </td>
+            <td>
+                <img src="data:image/png;base64,{{ result.modified_hist }}">
+            </td>
+        </tr>
+    </table>
+{% endif %}
+
+</body>
+</html>

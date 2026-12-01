@@ -1,0 +1,5 @@
+Flask
+Pillow
+matplotlib
+pytest
+gunicorn; sys_platform != "win32"
