@@ -28,6 +28,15 @@
         <label>CAPTCHA: {{ captcha }} = ?</label>
         <input type="number" name="captcha" required>
 
+    </fieldset>
+
+    <fieldset>
+        <legend>Дополнительное задание: замена RGB</legend>
+        <label for="n">Количество дополнительных изображений:</label>
+        <input type="number" id="n" name="n" min="0" max="{{ max_rgb_images }}"
+               step="1" value="{{ rgb_images|length }}" required>
+        <p>0 — выполнить только основное задание.</p>
+        <div id="rgb-fields"></div>
         <button type="submit">Обработать изображение</button>
     </fieldset>
 </form>
@@ -63,6 +72,63 @@
         </tr>
     </table>
 {% endif %}
+
+{% if rgb_error %}
+    <p class="error">Дополнительное задание: {{ rgb_error }}</p>
+{% endif %}
+
+{% if rgb_images %}
+    <h2>Дополнительные изображения</h2>
+    <div class="rgb-results">
+        {% for item in rgb_images %}
+            <fieldset>
+                <legend>Изображение {{ loop.index }}</legend>
+                <p>RGB: {{ item.rgb }}</p>
+                <img class="rgb-image" src="data:image/png;base64,{{ item.image }}"
+                     alt="Изображение {{ loop.index }}: RGB {{ item.rgb }}">
+            </fieldset>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<script>
+    const nInput = document.getElementById("n");
+    const rgbFields = document.getElementById("rgb-fields");
+    const savedColors = {{ rgb_images | map(attribute='rgb') | list | tojson }};
+
+    function updateRgbFields() {
+        const n = Number(nInput.value);
+        if (!Number.isInteger(n) || n < 0 || n > Number(nInput.max)) {
+            return;
+        }
+
+        // Сохраняем значения существующих полей, добавляем или удаляем только лишние.
+        while (rgbFields.children.length > n) {
+            rgbFields.lastElementChild.remove();
+        }
+
+        while (rgbFields.children.length < n) {
+            const i = rgbFields.children.length;
+            const row = document.createElement("div");
+            row.className = "rgb-row";
+            row.innerHTML = `
+                <strong>Изображение ${i + 1}</strong>
+                <div class="rgb-inputs">
+                    <label>R <input type="number" name="r" min="0" max="255" step="1" required></label>
+                    <label>G <input type="number" name="g" min="0" max="255" step="1" required></label>
+                    <label>B <input type="number" name="b" min="0" max="255" step="1" required></label>
+                </div>`;
+            const inputs = row.querySelectorAll("input");
+            for (let j = 0; j < inputs.length; j++) {
+                inputs[j].value = savedColors[i] ? savedColors[i][j] : 0;
+            }
+            rgbFields.appendChild(row);
+        }
+    }
+
+    nInput.addEventListener("input", updateRgbFields);
+    updateRgbFields();
+</script>
 
 </body>
 </html>

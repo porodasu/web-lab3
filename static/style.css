@@ -69,3 +69,28 @@ img {
 .error {
     color: red;
 }
+
+/* Дополнительное задание */
+.rgb-row {
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px solid #cccccc;
+}
+
+.rgb-inputs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.rgb-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+.rgb-results fieldset {
+    min-width: 0;
+    margin: 0;
+    text-align: center;
+}

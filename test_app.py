@@ -1,6 +1,10 @@
+import base64
+import pytest
 
 from PIL import Image
-from app import app, change_brightness
+from io import BytesIO
+from werkzeug.datastructures import MultiDict
+from app import app, change_brightness, create_rgb_images
 
 
 # Проверка доступности главной страницы
@@ -57,3 +61,67 @@ def test_wrong_captcha():
         })
 
         assert "Неверный ответ CAPTCHA" in response.get_data(as_text=True)
+
+
+# Проверка основного и дополнительного заданий вместе
+
+def test_rgb_images():
+    original = Image.new("RGB", (2, 2), (100, 150, 200))
+
+    form = MultiDict([
+        ("n", "2"),
+        ("r", "255"), ("g", "0"), ("b", "0"),
+        ("r", "0"), ("g", "255"), ("b", "0")
+    ])
+
+    results = create_rgb_images(original, form)
+
+    assert len(results) == 2
+
+    expected = [(100, 0, 0), (0, 150, 0)]
+
+    for result, color in zip(results, expected):
+        data = base64.b64decode(result["image"])
+
+        with Image.open(BytesIO(data)) as image:
+            assert image.size == original.size
+            assert image.getpixel((0, 0)) == color
+
+    assert original.getpixel((0, 0)) == (100, 150, 200)
+
+
+def test_rgb_zero():
+    original = Image.new("RGB", (2, 2))
+    form = MultiDict({"n": "0"})
+
+    assert create_rgb_images(original, form) == []
+
+
+def test_rgb_invalid_value():
+    original = Image.new("RGB", (2, 2))
+
+    form = MultiDict({
+        "n": "1",
+        "r": "256",
+        "g": "0",
+        "b": "0"
+    })
+
+    with pytest.raises(ValueError):
+        create_rgb_images(original, form)
+
+
+def test_rgb_invalid_count():
+    original = Image.new("RGB", (2, 2))
+    form = MultiDict({"n": "11"})
+
+    with pytest.raises(ValueError):
+        create_rgb_images(original, form)
+
+
+def test_rgb_missing_fields():
+    original = Image.new("RGB", (2, 2))
+    form = MultiDict({"n": "2"})
+
+    with pytest.raises(ValueError):
+        create_rgb_images(original, form)
